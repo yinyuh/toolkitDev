@@ -9,6 +9,7 @@
     "test:ascii85": "node --test tests/ascii85.test.mjs",
     "test:json": "node --test tests/json-format.test.mjs",
     "test:url": "node --test tests/url-codec.test.mjs",
+    "test:xsd": "node --test tests/xsd-viewer.test.mjs tests/xsd-component.test.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

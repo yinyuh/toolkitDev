@@ -280,6 +280,14 @@ body {
   background-color: color-mix(in srgb, var(--bg-secondary) 50%, transparent);
 }
 
+.bg-theme-primary\/80 {
+  background-color: color-mix(in srgb, var(--bg-primary) 80%, transparent);
+}
+
+.bg-border-theme {
+  background-color: var(--border-color);
+}
+
 .hover\:bg-theme-secondary\/50:hover {
   background-color: color-mix(in srgb, var(--bg-secondary) 50%, transparent);
 }

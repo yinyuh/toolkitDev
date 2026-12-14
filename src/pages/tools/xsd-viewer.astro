@@ -1,0 +1,131 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import XsdViewer from "../../components/tools/XsdViewer";
+import AdSense from "../../components/ads/AdSense.astro";
+
+title: "在线 XSD 约束文件查看器"
+description: "免费在线 XSD 查看与格式化工具，以可缩放、可拖拽的结构树展示 XML Schema，支持节点展开折叠、属性查看、适应窗口和 XML 源码下载，文件完全在浏览器本地解析。"
+technologies: "React, SVG, JavaScript"
+category: "developer"
+order: 6
+
+const pageTitle = "在线 XSD 约束文件查看器";
+const pageDescription = "免费在线 XSD 查看与格式化工具，以可缩放、可拖拽的结构树展示 XML Schema，支持节点展开折叠、属性查看、适应窗口和 XML 源码下载，文件完全在浏览器本地解析。";
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": pageTitle,
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web Browser",
+  "description": pageDescription,
+  "url": "https://www.toolkit.ren/tools/xsd-viewer",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+  "featureList": [
+    "XSD 文件加载与 XML 格式化",
+    "SVG 结构树可视化",
+    "缩放与拖拽平移",
+    "适应窗口和节点展开折叠",
+    "节点属性详情",
+    "本地解析与格式化源码下载"
+  ]
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <header class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-theme-primary mb-4">在线 XSD 约束文件查看器</h1>
+      <p class="text-xl text-theme-secondary max-w-3xl mx-auto">
+        加载并格式化 XML Schema，用清晰的结构树浏览元素、类型和约束属性。所有文件<span class="text-accent font-semibold">完全在本地浏览器解析</span>。
+      </p>
+    </header>
+
+    <div class="bg-theme-surface rounded-2xl shadow-xl overflow-hidden mb-12 border border-theme-border p-4">
+      <XsdViewer client:only="react" />
+    </div>
+
+    <div class="my-8 max-w-6xl mx-auto"><AdSense /></div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <main class="lg:col-span-2 space-y-10">
+        <section>
+          <h2 class="text-3xl font-bold text-theme-primary mb-5">把 XSD 从源码变成可浏览的结构</h2>
+          <p class="text-lg leading-relaxed text-theme-secondary">
+            XSD 通过元素、复杂类型、简单类型、属性及出现次数等规则描述 XML 文档允许的结构。直接阅读深层嵌套源码往往难以把握整体关系，本工具将同一份文件同时呈现为格式化源码和交互式结构树。
+          </p>
+        </section>
+
+        <section class="grid md:grid-cols-2 gap-5">
+          <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+            <h3 class="text-xl font-semibold text-theme-primary mb-2">自由浏览</h3>
+            <p class="text-theme-secondary">使用滚轮或按钮缩放，拖拽画布平移，点击“适应窗口”重新查看当前可见结构的整体布局。</p>
+          </div>
+          <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+            <h3 class="text-xl font-semibold text-theme-primary mb-2">聚焦关键分支</h3>
+            <p class="text-theme-secondary">单节点或全部展开/折叠后，树图会按可见节点重新布局，减少无关分支造成的干扰。</p>
+          </div>
+          <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+            <h3 class="text-xl font-semibold text-theme-primary mb-2">约束属性详情</h3>
+            <p class="text-theme-secondary">点击节点查看完整属性，包括 type、ref、minOccurs、maxOccurs、use、default 和 fixed 等。</p>
+          </div>
+          <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+            <h3 class="text-xl font-semibold text-theme-primary mb-2">本地与隐私</h3>
+            <p class="text-theme-secondary">文件读取、XML 解析、格式化及下载都在浏览器中完成，不需要上传约束文件。</p>
+          </div>
+        </section>
+
+        <section class="bg-theme-surface p-8 rounded-2xl border border-theme-border">
+          <h2 class="text-2xl font-bold text-theme-primary mb-5">使用步骤</h2>
+          <ol class="list-decimal pl-5 space-y-3 text-theme-secondary">
+            <li>点击“选择 XSD 文件”或将 .xsd / .xml 文件拖入页面，也可以先加载内置示例。</li>
+            <li>在“结构”视图中浏览树图，点击节点查看属性，按分支展开或折叠。</li>
+            <li>使用缩放、拖拽和适应窗口定位内容；需要查看全部细节时切换“全部展开”。</li>
+            <li>切换到“源码”视图查看格式化 XML，可复制或下载为新的 XSD 文件。</li>
+          </ol>
+        </section>
+
+        <section class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h2 class="text-xl font-bold text-theme-primary mb-3">解析说明</h2>
+          <ul class="list-disc pl-5 space-y-2 text-theme-secondary">
+            <li>根元素必须属于 XML Schema 命名空间，并且为 schema；普通 XML 不等同于 XSD。</li>
+            <li>结构树会隐藏 annotation、documentation 和 appinfo，源码视图仍保留完整内容。</li>
+            <li>文件按 UTF-8 文本读取，当前单文件上限为 5 MiB。</li>
+            <li>新文件解析失败时会显示错误，并保留此前已加载的有效结果。</li>
+          </ul>
+        </section>
+      </main>
+
+      <aside class="space-y-8">
+        <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h2 class="text-xl font-bold text-theme-primary mb-4">常见问题</h2>
+          <details class="group border-b border-theme-border py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">为什么提示不是有效的 XSD？</summary>
+            <p class="text-sm text-theme-secondary mt-2">请检查根元素是否为 xs:schema，以及是否声明 http://www.w3.org/2001/XMLSchema 命名空间。前缀可以不同，但命名空间 URI 必须正确。</p>
+          </details>
+          <details class="group border-b border-theme-border py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">折叠后为什么图形位置变化？</summary>
+            <p class="text-sm text-theme-secondary mt-2">工具只布局当前可见节点，父节点会重新居中于可见子节点，从而释放被隐藏分支占用的空间。</p>
+          </details>
+          <details class="group border-b border-theme-border py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">适应窗口会改变文件吗？</summary>
+            <p class="text-sm text-theme-secondary mt-2">不会。缩放、平移、折叠和适应窗口只改变浏览状态，XML 源码保持不变。</p>
+          </details>
+          <details class="group py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">文件会被上传吗？</summary>
+            <p class="text-sm text-theme-secondary mt-2">不会。所有解析和图形生成均在本地浏览器完成。</p>
+          </details>
+        </div>
+
+        <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h2 class="text-lg font-bold text-theme-primary mb-4">相关工具</h2>
+          <div class="space-y-3">
+            <a href="/tools/json-formatter" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">JSON 格式化校验</div><div class="text-xs text-theme-secondary">处理另一种常见结构化数据</div></a>
+            <a href="/tools/svg-optimizer" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">SVG 优化工具</div><div class="text-xs text-theme-secondary">优化 SVG XML 内容</div></a>
+            <a href="/tools/text-diff" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">文本对比</div><div class="text-xs text-theme-secondary">比较不同版本的约束文件</div></a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>
