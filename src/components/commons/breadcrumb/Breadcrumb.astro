@@ -1,82 +1,71 @@
 ---
-// 面包屑导航组件
-// 自动根据当前URL生成导航路径
 import { articles } from "../../../data/articlesData.js";
+import { toolTitleMap } from "../../../data/toolData.js";
 
 const articleTitleMap = Object.fromEntries(articles.map((article) => [article.slug, article.title]));
-
-// 从URL中提取路径信息
 const pathname = Astro.url.pathname;
-const pathParts = pathname.split('/').filter(part => part !== '');
+const pathParts = pathname.split("/").filter(Boolean);
+const sectionMap = {
+  tools: { name: "全部工具", path: "/#tools-grid" },
+  proyectos: { name: "资源", path: "/proyectos" },
+  articles: { name: "文章", path: "/articles" },
+  about: { name: "关于我", path: "/about" },
+  contact: { name: "联系", path: "/contact" },
+};
 
-// 生成面包屑项
-const breadcrumbItems = [
-  { name: '首页', path: '/' }
-];
+const breadcrumbItems = [{ name: "首页", path: "/" }];
+let currentPath = "";
 
-let currentPath = '';
-for (const part of pathParts) {
+pathParts.forEach((part, index) => {
   currentPath += `/${part}`;
-  
-  // 转换路径名称为友好显示名称
-  let displayName = part;
-  
-  // 特殊处理一些路径
-  if (part === 'tools') {
-    displayName = '工具';
-  } else if (part === 'proyectos') {
-    displayName = '资源';
-  } else if (part === 'articles') {
-    displayName = '文章';
-  } else if (part === 'about') {
-    displayName = '关于我';
-  } else if (part === 'contact') {
-    displayName = '联系';
-  } else if (articleTitleMap[part]) {
-    displayName = articleTitleMap[part];
-  } else {
-    // 处理连字符和下划线，首字母大写
-    displayName = part
-      .replace(/[-_]/g, ' ')
-      .replace(/\b\w/g, char => char.toUpperCase());
+  const section = sectionMap[part];
+  let name = section?.name;
+  let path = section?.path || currentPath;
+
+  if (!name && pathParts[0] === "tools" && index === 1 && toolTitleMap[part]) {
+    name = toolTitleMap[part];
   }
-  
-  breadcrumbItems.push({
-    name: displayName,
-    path: currentPath
-  });
-}
+  if (!name && pathParts[0] === "articles" && index === 1 && articleTitleMap[part]) {
+    name = articleTitleMap[part];
+  }
+  if (!name) {
+    name = part
+      .replace(/[-_]/g, " ")
+      .replace(/\b\w/g, (character) => character.toUpperCase());
+  }
+
+  breadcrumbItems.push({ name, path });
+});
 ---
 
-<nav class="breadcrumb bg-theme-primary py-4 px-4 border-b border-theme-border mt-16 md:mt-20">
-  <div class="container mx-auto max-w-7xl flex items-center gap-2 text-sm md:text-base text-theme-secondary">
-    <a href="/" class="hover:text-blue-500 transition-colors">
-      <svg class="inline-block w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
-      </svg>
-      {breadcrumbItems[0].name}
-    </a>
-    {breadcrumbItems.slice(1).map((item, index) => (
-      <>
-        <span class="text-theme-secondary mx-2">
-          <svg class="inline-block w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+{pathParts.length === 0 ? (
+  <div class="mt-16 md:mt-20" aria-hidden="true"></div>
+) : (
+  <nav class="breadcrumb bg-theme-primary py-3 px-4 border-b border-theme-border mt-16 md:mt-20" aria-label="面包屑导航">
+    <ol class="container mx-auto max-w-7xl flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-theme-secondary">
+      <li class="flex items-center">
+        <a href="/" class="flex items-center hover:text-accent transition-colors">
+          <svg class="inline-block w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+          </svg>
+          首页
+        </a>
+      </li>
+      {breadcrumbItems.slice(1).map((item, index) => (
+        <li class="flex items-center gap-2 min-w-0">
+          <svg class="inline-block w-4 h-4 shrink-0 text-theme-secondary" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
             <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
           </svg>
-        </span>
-        {index === breadcrumbItems.length - 2 ? (
-          <span class="text-theme-primary font-medium">{item.name}</span>
-        ) : (
-          // 检查路径是否存在对应的页面，只在存在时显示为链接
-          (item.path === '/tools' || item.path === '/about' || item.path === '/contact') ? (
-            <span class="text-theme-secondary">{item.name}</span>
+          {index === breadcrumbItems.length - 2 ? (
+            <span class="text-theme-primary font-medium leading-5 break-words" aria-current="page">{item.name}</span>
           ) : (
-            <a href={item.path} class="hover:text-blue-500 transition-colors">{item.name}</a>
-          )
-        )}
-      </>
-    ))}
-  </div>
-</nav>
+            <a href={item.path} class="hover:text-accent transition-colors">{item.name}</a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
 
 <style>
   .breadcrumb {

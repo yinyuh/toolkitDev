@@ -1,9 +1,12 @@
 ---
-import fs from "fs";
-import path from "path";
 import ThemeSwitcher from "../theme-switcher/ThemeSwitcher.jsx";
 import { articles } from "../../../data/articlesData.js";
 import { resources } from "../../../data/resourcesData.js";
+import {
+  categoryNameMap,
+  toolCategories,
+  toolPages,
+} from "../../../data/toolData.js";
 
 const links = [
   { name: "首页", href: "/" },
@@ -11,34 +14,12 @@ const links = [
   { name: "文章", href: "/articles" },
 ];
 
-const toolsDirectory = path.join(process.cwd(), "src", "pages", "tools");
-let toolPages = [];
-
-if (fs.existsSync(toolsDirectory)) {
-  toolPages = fs.readdirSync(toolsDirectory)
-    .filter((file) => file.endsWith(".astro") || file.endsWith(".md"))
-    .map((file) => {
-      const fileContent = fs.readFileSync(path.join(toolsDirectory, file), "utf8");
-      const frontmatter = fileContent.match(/^---[\s\S]*?---/)?.[0] || "";
-      const metadata = {};
-
-      frontmatter.split("\n").slice(1, -1).forEach((line) => {
-        if (line.trim().startsWith("import ")) return;
-        const [key, ...valueParts] = line.split(":");
-        if (!key || valueParts.length === 0) return;
-        metadata[key.trim()] = valueParts.join(":").trim().replace(/^["']|["']$/g, "");
-      });
-
-      if (!metadata.title) return null;
-      return {
-        title: metadata.title,
-        description: metadata.description || `这是${metadata.title}的详细页面`,
-        url: `/tools/${file.replace(/\.astro$|\.md$/, "")}`,
-        type: "工具",
-      };
-    })
-    .filter(Boolean);
-}
+const categoryLinks = toolCategories.map((category) => ({
+  id: category,
+  name: categoryNameMap[category] || category,
+  url: `/?category=${encodeURIComponent(category)}#tools-grid`,
+  count: toolPages.filter((tool) => tool.category === category).length,
+}));
 
 const searchableItems = [
   ...toolPages,
@@ -65,9 +46,31 @@ const searchableItems = [
       <span class="text-lg font-bold text-theme-primary hidden md:inline">ToolKitRen 工具箱</span>
     </a>
 
-    <div class="hidden md:flex items-center gap-5 lg:gap-7">
-      <ul id="navbar-links" class="flex items-center gap-5 lg:gap-7">
-        {links.map((link) => (
+    <div class="hidden md:flex items-center gap-4 lg:gap-6">
+      <ul id="navbar-links" class="flex items-center gap-4 lg:gap-6">
+        <li>
+          <a href={links[0].href} class="nav-link font-bold transition-colors text-theme-primary hover:text-accent">{links[0].name}</a>
+        </li>
+        <li class="relative" data-tools-menu>
+          <div class="flex items-center gap-1">
+            <a href="/#tools-grid" class="nav-link font-bold transition-colors text-theme-primary hover:text-accent" data-nav-section="tools">全部工具</a>
+            <button type="button" data-tools-menu-toggle class="p-1 rounded text-theme-primary hover:bg-theme-secondary" aria-label="打开工具分类" aria-expanded="false" aria-controls="desktop-tools-menu">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+          </div>
+          <div id="desktop-tools-menu" data-tools-menu-panel class="hidden absolute left-0 top-full mt-3 w-64 max-h-[70vh] overflow-y-auto bg-div-theme border border-theme-border rounded-xl shadow-xl z-50">
+            <div class="px-3 py-2 text-xs text-theme-secondary border-b border-theme-border">按分类浏览工具</div>
+            <a href="/#tools-grid" class="flex items-center justify-between px-3 py-2.5 text-sm text-theme-primary hover:bg-theme-secondary">
+              <span>全部工具</span><span class="text-xs text-theme-secondary">{toolPages.length}</span>
+            </a>
+            {categoryLinks.map((category) => (
+              <a href={category.url} class="flex items-center justify-between px-3 py-2.5 text-sm text-theme-primary hover:bg-theme-secondary">
+                <span>{category.name}</span><span class="text-xs text-theme-secondary">{category.count}</span>
+              </a>
+            ))}
+          </div>
+        </li>
+        {links.slice(1).map((link) => (
           <li>
             <a href={link.href} class="nav-link font-bold transition-colors text-theme-primary hover:text-accent">{link.name}</a>
           </li>
@@ -82,7 +85,7 @@ const searchableItems = [
           type="search"
           placeholder="搜索工具、文章或资源..."
           autocomplete="off"
-          class="pl-10 pr-4 py-2 rounded-full bg-theme-secondary text-theme-primary border border-theme-border focus:outline-none focus:ring-2 focus:ring-accent w-72"
+          class="pl-10 pr-4 py-2 rounded-full bg-theme-secondary text-theme-primary border border-theme-border focus:outline-none focus:ring-2 focus:ring-accent w-64 xl:w-72"
         />
         <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-theme-secondary pointer-events-none" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -96,9 +99,7 @@ const searchableItems = [
     <div class="flex md:hidden items-center gap-2">
       <ThemeSwitcher client:load />
       <button id="mobile-menu-button" type="button" class="p-2 rounded-lg text-theme-primary hover:bg-theme-secondary" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-        </svg>
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
       </button>
     </div>
   </div>
@@ -106,13 +107,11 @@ const searchableItems = [
 
 <button id="mobile-menu-overlay" type="button" class="hidden fixed inset-0 bg-black/60 z-40 md:hidden" aria-label="关闭导航菜单"></button>
 
-<aside id="mobile-menu" class="fixed top-0 right-0 h-full w-[min(20rem,85vw)] bg-theme-primary border-l border-theme-border shadow-xl transform translate-x-full transition-transform duration-300 z-50 md:hidden" aria-hidden="true">
+<aside id="mobile-menu" class="fixed top-0 right-0 h-full w-[min(20rem,85vw)] bg-theme-primary border-l border-theme-border shadow-xl transform translate-x-full transition-transform duration-300 z-50 md:hidden overflow-y-auto" aria-hidden="true">
   <div class="flex items-center justify-between p-4 border-b border-theme-border">
     <span class="font-bold text-theme-primary">导航与搜索</span>
     <button id="mobile-menu-close" type="button" class="p-2 rounded-lg text-theme-primary hover:bg-theme-secondary" aria-label="关闭导航菜单">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-      </svg>
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
     </button>
   </div>
 
@@ -130,10 +129,22 @@ const searchableItems = [
   </div>
 
   <ul id="navbar-links-mobile" class="flex flex-col p-4 gap-2">
-    {links.map((link) => (
-      <li>
-        <a href={link.href} class="nav-link-mobile block px-3 py-3 rounded-lg text-lg font-bold text-theme-primary hover:bg-theme-secondary hover:text-accent transition-colors">{link.name}</a>
-      </li>
+    <li><a href={links[0].href} class="nav-link-mobile block px-3 py-3 rounded-lg text-lg font-bold text-theme-primary hover:bg-theme-secondary hover:text-accent">{links[0].name}</a></li>
+    <li><a href="/#tools-grid" class="nav-link-mobile block px-3 py-3 rounded-lg text-lg font-bold text-theme-primary hover:bg-theme-secondary hover:text-accent" data-nav-section="tools">全部工具</a></li>
+    <li>
+      <details class="rounded-lg bg-theme-secondary">
+        <summary class="px-3 py-3 cursor-pointer font-medium text-theme-primary">工具分类</summary>
+        <div class="px-3 pb-3 space-y-1">
+          {categoryLinks.map((category) => (
+            <a href={category.url} class="flex items-center justify-between px-3 py-2 rounded text-sm text-theme-secondary hover:bg-theme-primary">
+              <span>{category.name}</span><span class="text-xs">{category.count}</span>
+            </a>
+          ))}
+        </div>
+      </details>
+    </li>
+    {links.slice(1).map((link) => (
+      <li><a href={link.href} class="nav-link-mobile block px-3 py-3 rounded-lg text-lg font-bold text-theme-primary hover:bg-theme-secondary hover:text-accent">{link.name}</a></li>
     ))}
   </ul>
 </aside>
@@ -144,12 +155,42 @@ const searchableItems = [
   function markActiveLinks() {
     const currentPath = window.location.pathname.replace(/\/$/, "") || "/";
     document.querySelectorAll(".nav-link, .nav-link-mobile").forEach((link) => {
-      const href = (link.getAttribute("href") || "/").replace(/\/$/, "") || "/";
-      const active = href === currentPath;
+      const href = link.getAttribute("href") || "/";
+      const linkPath = new URL(href, window.location.origin).pathname.replace(/\/$/, "") || "/";
+      const toolsSection = link.getAttribute("data-nav-section") === "tools";
+      const active = toolsSection ? currentPath.startsWith("/tools/") : linkPath === currentPath;
       link.classList.toggle("text-accent", active);
       link.classList.toggle("text-theme-primary", !active);
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
+    });
+  }
+
+  function initToolsMenu() {
+    const menu = document.querySelector("[data-tools-menu]");
+    const toggle = menu?.querySelector("[data-tools-menu-toggle]");
+    const panel = menu?.querySelector("[data-tools-menu-panel]");
+    if (!menu || !toggle || !panel) return;
+
+    const close = () => {
+      panel.classList.add("hidden");
+      toggle.setAttribute("aria-expanded", "false");
+    };
+    toggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const opening = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !opening);
+      toggle.setAttribute("aria-expanded", String(opening));
+    });
+    menu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        close();
+        toggle.focus();
+      }
+    });
+    panel.querySelectorAll("a").forEach((link) => link.addEventListener("click", close));
+    document.addEventListener("click", (event) => {
+      if (!menu.contains(event.target)) close();
     });
   }
 
@@ -253,6 +294,7 @@ const searchableItems = [
 
   function initNavbar() {
     markActiveLinks();
+    initToolsMenu();
     initMenu();
     initSearch();
   }
