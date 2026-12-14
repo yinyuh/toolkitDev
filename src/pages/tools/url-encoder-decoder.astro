@@ -1,0 +1,110 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import UrlEncoderDecoder from "../../components/tools/UrlEncoderDecoder";
+import AdSense from "../../components/ads/AdSense.astro";
+
+title: "在线 URL 编码与解码工具"
+description: "免费在线 URL 编解码工具，支持 URL 组件、完整 URL 和 application/x-www-form-urlencoded 表单模式，正确处理中文、空格、加号与百分号转义。"
+technologies: "React, TailwindCSS, JavaScript"
+category: "developer"
+order: 5
+
+const pageTitle = "在线 URL 编码与解码工具";
+const pageDescription = "免费在线 URL 编解码工具，支持 URL 组件、完整 URL 和 application/x-www-form-urlencoded 表单模式，正确处理中文、空格、加号与百分号转义。";
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": pageTitle,
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web Browser",
+  "description": pageDescription,
+  "url": "https://www.toolkit.ren/tools/url-encoder-decoder",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+  "featureList": ["URL 组件编解码", "完整 URL 编解码", "表单空格与加号互转", "UTF-8 中文支持", "实时双向转换"]
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <header class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-theme-primary mb-4">在线 URL 编码与解码工具</h1>
+      <p class="text-xl text-theme-secondary max-w-3xl mx-auto">
+        正确处理中文、空格、加号和百分号转义，支持 URL 组件、完整地址与表单编码三种模式。
+      </p>
+    </header>
+
+    <div class="bg-theme-surface rounded-2xl shadow-xl overflow-hidden mb-12 border border-theme-border">
+      <div class="max-w-6xl mx-auto"><UrlEncoderDecoder client:only="react" /></div>
+    </div>
+
+    <div class="my-8 max-w-6xl mx-auto"><AdSense /></div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <main class="lg:col-span-2 space-y-10">
+        <section>
+          <h2 class="text-3xl font-bold text-theme-primary mb-5">三种模式应该怎么选？</h2>
+          <div class="space-y-4">
+            <div class="bg-theme-surface p-5 rounded-xl border border-theme-border">
+              <h3 class="font-semibold text-theme-primary mb-2">URL 组件</h3>
+              <p class="text-theme-secondary">处理查询参数值、路径参数或需要嵌入 URL 的普通文本，对应 encodeURIComponent。空格编码为 %20，斜杠、问号、& 和 = 等保留字符也会被转义。</p>
+            </div>
+            <div class="bg-theme-surface p-5 rounded-xl border border-theme-border">
+              <h3 class="font-semibold text-theme-primary mb-2">完整 URL</h3>
+              <p class="text-theme-secondary">处理整个地址，对应 encodeURI。它会保留协议、路径、查询字符串所需的结构字符，不适合单独编码一个查询参数值。</p>
+            </div>
+            <div class="bg-theme-surface p-5 rounded-xl border border-theme-border">
+              <h3 class="font-semibold text-theme-primary mb-2">表单编码</h3>
+              <p class="text-theme-secondary">用于 application/x-www-form-urlencoded。空格使用 +，原始加号编码为 %2B，解码时 + 会还原为空格。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-theme-surface p-8 rounded-2xl border border-theme-border">
+          <h2 class="text-2xl font-bold text-theme-primary mb-5">示例</h2>
+          <div class="space-y-4 font-mono text-sm overflow-x-auto">
+            <div><div class="text-theme-secondary mb-1">原始参数值</div><code class="text-accent">hello world+中文</code></div>
+            <div><div class="text-theme-secondary mb-1">URL 组件</div><code class="text-accent">hello%20world%2B%E4%B8%AD%E6%96%87</code></div>
+            <div><div class="text-theme-secondary mb-1">表单编码</div><code class="text-accent">hello+world%2B%E4%B8%AD%E6%96%87</code></div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-theme-primary mb-4">注意事项</h2>
+          <ul class="list-disc pl-5 space-y-2 text-theme-secondary">
+            <li>不要对同一个值重复编码，否则 % 会再次变成 %25。</li>
+            <li>完整 URL 模式不会转义所有结构字符，参数值仍应单独使用组件模式。</li>
+            <li>URL 编码不是加密，编码后的内容仍然可以公开还原。</li>
+          </ul>
+        </section>
+      </main>
+
+      <aside class="space-y-8">
+        <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h2 class="text-xl font-bold text-theme-primary mb-4">常见问题</h2>
+          <details class="group border-b border-theme-border py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">空格应该是 %20 还是 +？</summary>
+            <p class="text-sm text-theme-secondary mt-2">普通 URL 组件通常使用 %20；表单编码使用 +。应根据接收方采用的解析规则选择。</p>
+          </details>
+          <details class="group border-b border-theme-border py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">为什么解码提示格式错误？</summary>
+            <p class="text-sm text-theme-secondary mt-2">常见原因是 % 后缺少两位十六进制字符，或转义字节不能组成有效 UTF-8 文本。</p>
+          </details>
+          <details class="group py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">数据会被上传吗？</summary>
+            <p class="text-sm text-theme-secondary mt-2">不会。编码、解码和结果下载都在浏览器本地完成。</p>
+          </details>
+        </div>
+
+        <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h2 class="text-lg font-bold text-theme-primary mb-4">相关工具</h2>
+          <div class="space-y-3">
+            <a href="/tools/json-formatter" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">JSON 格式化</div><div class="text-xs text-theme-secondary">格式化和校验接口数据</div></a>
+            <a href="/tools/base64-encoder-decoder" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">Base64 编解码</div><div class="text-xs text-theme-secondary">处理文本与二进制数据</div></a>
+            <a href="/tools/base85-encoder-decoder" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">Base85 编解码</div><div class="text-xs text-theme-secondary">使用 Ascii85 转换文本和文件</div></a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>

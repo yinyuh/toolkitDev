@@ -1,0 +1,168 @@
+---
+import Layout from "./Layout.astro";
+import AdSense from "../components/ads/AdSense.astro";
+
+const { article } = Astro.props;
+const pageTitle = `${article.title} | ToolKitRen`;
+---
+
+<Layout title={pageTitle} description={article.description} type="article">
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <header class="max-w-4xl mx-auto text-center mb-10">
+      <div class="text-sm text-accent font-semibold mb-4">{article.category}</div>
+      <h1 class="text-3xl md:text-5xl font-bold leading-tight text-theme-primary mb-5">{article.title}</h1>
+      <p class="text-lg text-theme-secondary leading-relaxed mb-5">{article.description}</p>
+      <div class="flex flex-wrap justify-center gap-3 text-sm text-theme-secondary">
+        <time datetime={article.publishedAt}>{article.publishedAt}</time>
+        <span aria-hidden="true">·</span>
+        <span>{article.readingTime}阅读</span>
+        <span aria-hidden="true">·</span>
+        <span>ToolKitRen 原创</span>
+      </div>
+    </header>
+
+    <div class="max-w-4xl mx-auto bg-theme-surface border border-theme-border rounded-2xl p-6 md:p-10 shadow-sm">
+      <div class="article-content">
+        <slot />
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto my-8">
+      <AdSense />
+    </div>
+
+    <aside class="max-w-4xl mx-auto mt-10" aria-labelledby="related-tools">
+      <h2 id="related-tools" class="text-2xl font-bold text-theme-primary mb-5">搭配工具动手验证</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        {article.relatedTools.map((tool) => (
+          <a href={tool.url} class="block bg-div-theme border border-div-theme rounded-xl p-5 hover:border-blue-500 hover:shadow-md transition-all group">
+            <h3 class="font-bold text-theme-primary group-hover:text-accent transition-colors mb-2">{tool.title}</h3>
+            <p class="text-sm text-theme-secondary mb-3">{tool.description}</p>
+            <span class="text-sm font-medium text-accent">立即使用 →</span>
+          </a>
+        ))}
+      </div>
+    </aside>
+
+    <div class="max-w-4xl mx-auto mt-8">
+      <a href="/articles" class="text-sm text-accent hover:underline">← 返回文章列表</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .article-content {
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+
+  .article-content h2 {
+    margin: 2.25rem 0 1rem;
+    color: var(--text-primary);
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .article-content h2:first-child {
+    margin-top: 0;
+  }
+
+  .article-content h3 {
+    margin: 1.75rem 0 0.75rem;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+
+  .article-content p {
+    margin: 1rem 0;
+    color: var(--text-secondary);
+  }
+
+  .article-content ul,
+  .article-content ol {
+    margin: 1rem 0;
+    padding-left: 1.5rem;
+    color: var(--text-secondary);
+  }
+
+  .article-content ul { list-style: disc; }
+  .article-content ol { list-style: decimal; }
+  .article-content li { margin: 0.5rem 0; }
+
+  .article-content strong {
+    color: var(--text-primary);
+    font-weight: 650;
+  }
+
+  .article-content a {
+    color: var(--accent-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .article-content code {
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.35rem;
+    background: var(--bg-secondary);
+    color: var(--accent-color);
+    font-size: 0.9em;
+    word-break: break-word;
+  }
+
+  .article-content pre {
+    margin: 1.25rem 0;
+    padding: 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    background: var(--bg-primary);
+  }
+
+  .article-content pre code {
+    padding: 0;
+    background: transparent;
+    color: var(--text-primary);
+    word-break: normal;
+  }
+
+  .article-content blockquote {
+    margin: 1.5rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--accent-color);
+    background: var(--bg-secondary);
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+
+  .article-content .table-wrap {
+    margin: 1.25rem 0;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+  }
+
+  .article-content table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+    font-size: 0.95rem;
+  }
+
+  .article-content th,
+  .article-content td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .article-content th {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-weight: 650;
+  }
+
+  .article-content tr:last-child td { border-bottom: 0; }
+</style>

@@ -1,167 +1,101 @@
 ---
-import "../styles/projects.css";
 import Layout from "../layouts/Layout.astro";
-import Hero from "../components/commons/hero/hero.astro";
-import ProjectCard from "../components/project/proyectCard.astro";
-import Banner from "../components/commons/banners/banner.astro";
-import { proyectos } from "../data/projectData.js";
+import ContentCard from "../components/ContentCard.astro";
+import AdSense from "../components/ads/AdSense.astro";
+import { resources, resourceCategories } from "../data/resourcesData.js";
+
+const pageTitle = "精选开发资源与实用网站导航";
+const pageDescription = "精选 Web 开发文档、框架工具、图标、插画与图片素材，帮助开发者快速找到可靠、实用的学习和设计资源。";
 ---
 
-<Layout title="Proyectos" description="Proyectos">
-  <!-- <Hero titulo="资源" /> -->
+<Layout title={pageTitle} description={pageDescription}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <header class="text-center mb-10">
+      <h1 class="text-4xl md:text-5xl font-bold text-theme-primary mb-4">精选开发资源</h1>
+      <p class="text-lg md:text-xl text-theme-secondary max-w-3xl mx-auto">
+        不追求数量，只收录日常开发、学习和设计中真正值得打开的站点。
+      </p>
+    </header>
 
-  <!-- Botones -->
-  <div class="mt-6 mb-6 flex flex-wrap justify-center gap-3 px-2">
-    <button class="filter-btn cursor-pointer rounded-full btn-theme px-5 py-1.5 text-sm font-bold drop-shadow-[2px_2px_0_#7836cf] transition-all duration-150 active:translate-y-0.5 active:drop-shadow-none" data-filter="all">
-      全部
-    </button>
-    <button class="filter-btn cursor-pointer rounded-full bg-theme-secondary text-theme-secondary px-5 py-1.5 text-sm font-bold hover:bg-theme-primary transition-colors" data-filter="fullstack">
-      全栈
-    </button>
-    <button class="filter-btn cursor-pointer rounded-full bg-theme-secondary text-theme-secondary px-5 py-1.5 text-sm font-bold hover:bg-theme-primary transition-colors" data-filter="frontend">
-      前端
-    </button>
-    <button class="filter-btn cursor-pointer rounded-full bg-theme-secondary text-theme-secondary px-5 py-1.5 text-sm font-bold hover:bg-theme-primary transition-colors" data-filter="backend">
-      后端
-    </button>
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div class="flex flex-wrap gap-2" aria-label="资源分类筛选">
+        <button type="button" class="resource-filter btn-theme px-4 py-1.5 rounded-full text-xs font-medium border border-theme transition-colors" data-filter="all" aria-pressed="true">
+          全部
+        </button>
+        {resourceCategories.map((category) => (
+          <button type="button" class="resource-filter px-4 py-1.5 rounded-full text-xs font-medium bg-theme-secondary text-theme-secondary border border-theme-border hover:bg-theme-primary transition-colors" data-filter={category.id} aria-pressed="false">
+            {category.name}
+          </button>
+        ))}
+      </div>
+      <p class="text-sm text-theme-secondary" aria-live="polite">
+        当前显示 <strong id="resource-count" class="text-theme-primary">{resources.length}</strong> 个资源
+      </p>
+    </div>
+
+    <div id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {resources.map((resource) => (
+        <div data-resource-card data-category={resource.category}>
+          <ContentCard
+            title={resource.title}
+            description={resource.description}
+            url={resource.url}
+            badge={resource.badge}
+            category={resourceCategories.find((item) => item.id === resource.category)?.name || "资源"}
+            tags={resource.tags}
+            external={true}
+            cta="访问资源"
+          />
+        </div>
+      ))}
+    </div>
+
+    <div id="resource-empty" class="hidden text-center py-16 text-theme-secondary">
+      当前分类暂无资源。
+    </div>
+
+    <div class="my-10 max-w-5xl mx-auto">
+      <AdSense />
+    </div>
+
+    <section class="bg-theme-surface border border-theme-border rounded-2xl p-6 md:p-8">
+      <h2 class="text-2xl font-bold text-theme-primary mb-3">资源使用建议</h2>
+      <ul class="grid md:grid-cols-3 gap-4 text-sm text-theme-secondary">
+        <li><strong class="text-theme-primary">先查一手文档：</strong>遇到 API 或兼容性问题，优先阅读官方说明而不是只看二手结论。</li>
+        <li><strong class="text-theme-primary">确认许可：</strong>图片、插画和图标用于商业项目前，应再次核对作者的许可条款。</li>
+        <li><strong class="text-theme-primary">控制收藏数量：</strong>把常用资源留给高频场景，避免收藏很多却很少真正使用。</li>
+      </ul>
+    </section>
   </div>
-
-  <!-- Cards -->
-  <div
-    id="projects-container"
-    class="4xl:px-96 flex flex-wrap justify-center gap-5 px-3 pt-5 xl:px-32 2xl:px-60"
-  >
-    {
-      proyectos.map((proyecto, index) => (
-        <ProjectCard
-          index={index}
-          titulo={proyecto.titulo}
-          descripcion={proyecto.descripcion}
-          imagen={proyecto.imagen}
-          tecnologias={proyecto.tecnologias}
-          demo={proyecto.demo}
-          codigo={proyecto.codigo}
-          categoria={proyecto.categoria}
-        />
-      ))
-    }
-  </div>
-
-  <!-- Ver el resto de los proyectos -->
-  <div class="flex justify-center mt-8">
-    <button
-      id="load-more"
-      class="px-6 py-2 cursor-pointer btn-theme font-bold rounded-full drop-shadow-[2px_2px_0_#7836cf] active:translate-y-0.5 active:drop-shadow-none transition-all"
-    >
-      Ver más
-    </button>
-  </div>
-
-  <Banner />
 </Layout>
 
-<script is:inline>
-(function () {
-  /* ---------------- CONFIG ---------------- */
-  const VISIBLE_CLASS = "project-visible";
-  const HIDDEN_CLASS = "project-hidden";
-  const HIDE_TIMEOUT = 300;
+<script>
+  const filterButtons = document.querySelectorAll(".resource-filter");
+  const resourceCards = document.querySelectorAll("[data-resource-card]");
+  const resourceCount = document.getElementById("resource-count");
+  const emptyState = document.getElementById("resource-empty");
 
-  const INITIAL_VISIBLE = 12;
-  let itemsToShow = INITIAL_VISIBLE;
-  let activeFilter = "all";
-  let cards = [];
-  let filterButtons = [];
-  let loadMoreBtn = null;
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const filter = button.getAttribute("data-filter") || "all";
+      let visibleCount = 0;
 
-  /* ---------------- HELPERS ---------------- */
-  function queryElements() {
-    cards = Array.from(document.querySelectorAll("[data-index]"));
-    filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
-    loadMoreBtn = document.getElementById("load-more");
-  }
+      filterButtons.forEach((item) => {
+        const active = item === button;
+        item.setAttribute("aria-pressed", String(active));
+        item.classList.toggle("btn-theme", active);
+        item.classList.toggle("bg-theme-secondary", !active);
+        item.classList.toggle("text-theme-secondary", !active);
+      });
 
-  function showCard(card) {
-    card.style.display = "flex";
-    requestAnimationFrame(() => {
-      card.classList.remove(HIDDEN_CLASS);
-      card.classList.add(VISIBLE_CLASS);
+      resourceCards.forEach((card) => {
+        const visible = filter === "all" || card.getAttribute("data-category") === filter;
+        card.classList.toggle("hidden", !visible);
+        if (visible) visibleCount += 1;
+      });
+
+      if (resourceCount) resourceCount.textContent = String(visibleCount);
+      emptyState?.classList.toggle("hidden", visibleCount > 0);
     });
-  }
-
-  function hideCard(card) {
-    card.classList.remove(VISIBLE_CLASS);
-    card.classList.add(HIDDEN_CLASS);
-    setTimeout(() => {
-      if (card.classList.contains(HIDDEN_CLASS)) {
-        card.style.display = "none";
-      }
-    }, HIDE_TIMEOUT);
-  }
-
-  function setActiveButton(btn) {
-    filterButtons.forEach((b) => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-  }
-
-  /* ---------------- FILTRADO ---------------- */
-  function applyFilter(filter) {
-    activeFilter = filter ?? "all";
-    const normalized = activeFilter.toLowerCase();
-
-    cards = Array.from(document.querySelectorAll("[data-index]"));
-
-    const filteredCards = cards.filter((card) => {
-      const categoria = (card.dataset.categoria ?? "").toLowerCase();
-      return normalized === "all" || categoria === normalized;
-    });
-
-    cards.forEach((c) => hideCard(c));
-
-    filteredCards.forEach((card, i) => {
-      if (i < itemsToShow) showCard(card);
-    });
-
-    // botón ver más visible solo si hay más para ver
-    if (!loadMoreBtn) return;
-    loadMoreBtn.style.display = filteredCards.length > itemsToShow ? "block" : "none";
-  }
-
-  /* ---------------- Filtros eventos ---------------- */
-  function attachFilterEvents() {
-    if (!filterButtons.length) return;
-    filterButtons.forEach((btn) => {
-      btn.onclick = () => {
-        itemsToShow = INITIAL_VISIBLE; 
-        const filter = btn.dataset.filter || "all";
-        setActiveButton(btn);
-        applyFilter(filter);
-      };
-    });
-
-    // activar "Todos" al inicio
-    const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
-    setActiveButton(allBtn);
-  }
-
-  /* ---------------- Ver mas ---------------- */
-  function attachLoadMore() {
-    if (!loadMoreBtn) return;
-    loadMoreBtn.onclick = () => {
-      itemsToShow += INITIAL_VISIBLE; 
-      applyFilter(activeFilter); 
-    };
-  }
-
-  /* ---------------- INIT ---------------- */
-  function init() {
-    queryElements();
-    attachFilterEvents();
-    attachLoadMore();
-    applyFilter("all");
-  }
-
-  document.addEventListener("astro:page-load", init);
-  window.addEventListener("load", init);
-})();
+  });
 </script>

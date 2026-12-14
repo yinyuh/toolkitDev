@@ -153,6 +153,7 @@
   --link-color: #3b82f6;
   --link-hover-color: #2563eb;
   --div-bg: #f8fafc;
+  --div-hover-bg: #e2e8f0;
   --div-border: #e5e7eb;
   --div-text: #1f2937;
   --surface-bg: #f8fafc;
@@ -174,6 +175,7 @@
   --link-color: #60a5fa;
   --link-hover-color: #93c5fd;
   --div-bg: #1f2937;
+  --div-hover-bg: #374151;
   --div-border: #374151;
   --div-text: #f9fafb;
   --surface-bg: #1f2937;
@@ -227,6 +229,93 @@ body {
 
 .hover\:bg-accent:hover {
   background-color: var(--accent-hover);
+}
+
+/* Compatibility aliases used by tool components */
+.text-text-theme {
+  color: var(--text-primary);
+}
+
+.text-text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-theme-tertiary {
+  color: var(--text-secondary);
+}
+
+.bg-theme-background {
+  background-color: var(--bg-primary);
+}
+
+.bg-div-secondary {
+  background-color: var(--bg-secondary);
+}
+
+.bg-div-hover {
+  background-color: var(--div-hover-bg);
+}
+
+.hover\:bg-div-hover:hover {
+  background-color: var(--div-hover-bg);
+}
+
+.border-border-theme {
+  border-color: var(--border-color);
+}
+
+.hover\:bg-theme-primary:hover {
+  background-color: var(--bg-primary);
+}
+
+.hover\:bg-theme-secondary:hover {
+  background-color: var(--bg-secondary);
+}
+
+.hover\:bg-theme-background:hover {
+  background-color: var(--bg-primary);
+}
+
+.bg-div-secondary\/50 {
+  background-color: color-mix(in srgb, var(--bg-secondary) 50%, transparent);
+}
+
+.hover\:bg-theme-secondary\/50:hover {
+  background-color: color-mix(in srgb, var(--bg-secondary) 50%, transparent);
+}
+
+.bg-accent\/10 {
+  background-color: color-mix(in srgb, var(--accent-color) 10%, transparent);
+}
+
+.hover\:bg-accent\/90:hover {
+  background-color: color-mix(in srgb, var(--accent-color) 90%, transparent);
+}
+
+.border-accent {
+  border-color: var(--accent-color);
+}
+
+.focus\:ring-accent:focus {
+  --tw-ring-color: var(--accent-color);
+}
+
+.btn-theme {
+  background-color: var(--button-bg);
+  color: var(--button-text);
+}
+
+.btn-theme:hover {
+  background-color: var(--button-hover-bg);
+  color: var(--button-hover-text);
+}
+
+.link-theme {
+  color: var(--link-color);
+}
+
+.link-theme:hover {
+  color: var(--link-hover-color);
 }
 
 /* Div-specific theme classes */

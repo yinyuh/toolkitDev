@@ -1,0 +1,68 @@
+---
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import { articles } from "../../data/articlesData.js";
+const article = articles.find((item) => item.slug === "browser-local-processing");
+---
+
+<ArticleLayout article={article}>
+  <h2>本地处理是什么意思？</h2>
+  <p>
+    本地处理是指文件读取、编码转换、图片生成和结果下载都在你的浏览器中完成，网站不需要把文件发送到业务服务器。
+    用户选择的文件通过浏览器提供的 API 读取为文本或字节，再由 JavaScript 处理。
+  </p>
+  <pre><code>文件选择
+  → File / Blob
+  → FileReader 或 arrayBuffer()
+  → Uint8Array / 文本
+  → 编码、压缩或转换
+  → 下载新的 Blob</code></pre>
+
+  <h2>背后常用的浏览器能力</h2>
+  <ul>
+    <li><strong>File 与 Blob：</strong>表示用户选择的文件和新生成的二进制结果。</li>
+    <li><strong>FileReader / arrayBuffer：</strong>读取文件内容，获得文本或 ArrayBuffer。</li>
+    <li><strong>TextEncoder / TextDecoder：</strong>在字符串和 UTF-8 字节之间转换。</li>
+    <li><strong>Canvas：</strong>完成图片尺寸调整、格式导出和像素处理。</li>
+    <li><strong>Web Worker：</strong>把耗时计算移出主线程，减少界面卡顿。</li>
+    <li><strong>Web Crypto：</strong>提供摘要和加密相关的标准能力。</li>
+  </ul>
+
+  <h2>它带来的实际好处</h2>
+  <ol>
+    <li><strong>减少数据离开设备：</strong>原始文件不必经过业务服务器，降低传输和存储环节的数据暴露。</li>
+    <li><strong>减少等待：</strong>不需要上传后再下载，尤其在网络较慢或文件较大时更直接。</li>
+    <li><strong>降低服务端成本：</strong>计算使用用户设备资源，服务器主要提供静态页面和脚本。</li>
+    <li><strong>可以离线扩展：</strong>如果页面和资源已缓存，部分工具还能进一步支持离线使用。</li>
+  </ol>
+
+  <h2>本地处理不等于没有边界</h2>
+  <h3>内存与性能</h3>
+  <p>
+    浏览器通常需要同时保存原始字节、中间数据和结果。编码后的文本还可能比原文件更大，
+    因此超大文件仍可能造成卡顿或标签页崩溃。好的工具应避免不必要的复制，并在需要时使用 Worker、分块或流式处理。
+  </p>
+
+  <h3>格式与浏览器兼容性</h3>
+  <p>
+    浏览器能处理哪些图片、音视频和字体，取决于具体实现和系统能力。纯前端并不保证所有格式都可转换，
+    复杂格式可能需要额外的解码器或 WebAssembly 模块。
+  </p>
+
+  <h3>安全仍然需要审查</h3>
+  <p>
+    “不上传文件”不自动等于绝对安全。页面中的第三方脚本、广告、统计代码、外部 CDN 和浏览器扩展都可能影响整体信任边界。
+    处理敏感数据时，应确认页面来源可信、网络请求符合预期，并尽量减少不必要的外部依赖。
+  </p>
+
+  <h2>如何判断一个工具是否真的本地运行？</h2>
+  <ul>
+    <li>选择文件前后观察网络请求，确认没有把文件内容发送到接口。</li>
+    <li>查看实现是否只使用 FileReader、ArrayBuffer、Canvas 等本地 API。</li>
+    <li>区分“处理在本地”和“页面仍加载外部脚本”这两件事。</li>
+    <li>用自己的非敏感样例验证结果，不要第一次就使用重要文件。</li>
+  </ul>
+
+  <blockquote>
+    <p>最准确的说法不是“本地工具绝对安全”，而是“它减少了把原始文件发送给服务器的环节，同时仍需关注页面依赖和运行环境”。</p>
+  </blockquote>
+</ArticleLayout>

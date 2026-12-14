@@ -1,175 +1,59 @@
 ---
-import "../styles/projects.css";
 import Layout from "../layouts/Layout.astro";
-import Hero from "../components/commons/hero/hero.astro";
-import ProjectCard from "../components/project/proyectCard.astro";
-import Banner from "../components/commons/banners/banner.astro";
-import { proyectos } from "../data/projectData.js";
+import ContentCard from "../components/ContentCard.astro";
+import AdSense from "../components/ads/AdSense.astro";
+import { articles } from "../data/articlesData.js";
 
-// 过滤出文章类项目，这里假设文章类项目在projectData中没有特定标识，
-// 暂时使用所有项目，或者您可以创建一个新的数据文件专门存放文章
-// 为了演示，这里我们复用proyectos，实际开发中建议创建articlesData.js
-const articles = proyectos; 
+const pageTitle = "实用 Web 开发技术文章";
+const pageDescription = "围绕编码转换、图片优化、浏览器文件处理与 Web 开发实践，提供可直接应用的中文原创技术指南。";
 ---
 
-<Layout title="Articles" description="Articles">
-  <!-- <Hero titulo="文章" /> -->
+<Layout title={pageTitle} description={pageDescription}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <header class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-theme-primary mb-4">实用技术文章</h1>
+      <p class="text-lg md:text-xl text-theme-secondary max-w-3xl mx-auto">
+        不只解释概念，也说明怎么选择、怎么验证，以及可以直接搭配哪些站内工具。
+      </p>
+    </header>
 
-  <!-- Botones -->
-  <div class="mt-6 mb-6 flex flex-wrap justify-center gap-3 px-2">
-    <button class="filter-btn cursor-pointer rounded-full btn-theme px-5 py-1.5 text-sm font-bold drop-shadow-[2px_2px_0_#7836cf] transition-all duration-150 active:translate-y-0.5 active:drop-shadow-none" data-filter="all">
-      全部
-    </button>
-    <!-- 暂时映射项目分类到文章分类以展示效果 -->
-    <button class="filter-btn cursor-pointer rounded-full bg-theme-secondary text-theme-secondary px-5 py-1.5 text-sm font-bold hover:bg-theme-primary transition-colors" data-filter="fullstack">
-      技术
-    </button>
-    <button class="filter-btn cursor-pointer rounded-full bg-theme-secondary text-theme-secondary px-5 py-1.5 text-sm font-bold hover:bg-theme-primary transition-colors" data-filter="frontend">
-      教程
-    </button>
-    <button class="filter-btn cursor-pointer rounded-full bg-theme-secondary text-theme-secondary px-5 py-1.5 text-sm font-bold hover:bg-theme-primary transition-colors" data-filter="backend">
-      资讯
-    </button>
+    <section aria-labelledby="latest-articles">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="text-sm text-accent font-semibold mb-1">ORIGINAL GUIDES</p>
+          <h2 id="latest-articles" class="text-2xl font-bold text-theme-primary">最新原创指南</h2>
+        </div>
+        <span class="text-sm text-theme-secondary">{articles.length} 篇</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {articles.map((article) => (
+          <ContentCard
+            title={article.title}
+            description={article.description}
+            url={article.url}
+            badge={String(articles.indexOf(article) + 1).padStart(2, "0")}
+            category={article.category}
+            tags={article.tags}
+            meta={`${article.publishedAt} · ${article.readingTime}`}
+            cta="阅读文章"
+          />
+        ))}
+      </div>
+    </section>
+
+    <div class="my-10 max-w-5xl mx-auto">
+      <AdSense />
+    </div>
+
+    <section class="bg-theme-surface border border-theme-border rounded-2xl p-6 md:p-8 text-center">
+      <h2 class="text-2xl font-bold text-theme-primary mb-3">边读边动手验证</h2>
+      <p class="text-theme-secondary max-w-2xl mx-auto mb-5">
+        每篇文章都关联了对应的在线工具。读完原理后，可以用自己的文本或文件立即验证，不需要注册或上传数据。
+      </p>
+      <a href="/" class="inline-flex items-center px-5 py-2.5 rounded-lg btn-theme text-sm font-medium transition-colors">
+        浏览全部工具
+      </a>
+    </section>
   </div>
-
-  <!-- Cards -->
-  <div
-    id="projects-container"
-    class="4xl:px-96 flex flex-wrap justify-center gap-5 px-3 pt-5 xl:px-32 2xl:px-60"
-  >
-    {
-      articles.map((article, index) => (
-        <ProjectCard
-          index={index}
-          titulo={article.titulo}
-          descripcion={article.descripcion}
-          imagen={article.imagen}
-          tecnologias={article.tecnologias}
-          demo={article.demo}
-          codigo={article.codigo}
-          categoria={article.categoria} 
-        />
-      ))
-    }
-  </div>
-
-  <!-- Ver el resto de los proyectos -->
-  <div class="flex justify-center mt-8">
-    <button
-      id="load-more"
-      class="px-6 py-2 cursor-pointer btn-theme font-bold rounded-full drop-shadow-[2px_2px_0_#7836cf] active:translate-y-0.5 active:drop-shadow-none transition-all"
-    >
-      Ver más
-    </button>
-  </div>
-
-  <Banner />
 </Layout>
-
-<script is:inline>
-(function () {
-  /* ---------------- CONFIG ---------------- */
-  const VISIBLE_CLASS = "project-visible";
-  const HIDDEN_CLASS = "project-hidden";
-  const HIDE_TIMEOUT = 300;
-
-  const INITIAL_VISIBLE = 12;
-  let itemsToShow = INITIAL_VISIBLE;
-  let activeFilter = "all";
-  let cards = [];
-  let filterButtons = [];
-  let loadMoreBtn = null;
-
-  /* ---------------- HELPERS ---------------- */
-  function queryElements() {
-    cards = Array.from(document.querySelectorAll("[data-index]"));
-    filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
-    loadMoreBtn = document.getElementById("load-more");
-  }
-
-  function showCard(card) {
-    card.style.display = "flex";
-    requestAnimationFrame(() => {
-      card.classList.remove(HIDDEN_CLASS);
-      card.classList.add(VISIBLE_CLASS);
-    });
-  }
-
-  function hideCard(card) {
-    card.classList.remove(VISIBLE_CLASS);
-    card.classList.add(HIDDEN_CLASS);
-    setTimeout(() => {
-      if (card.classList.contains(HIDDEN_CLASS)) {
-        card.style.display = "none";
-      }
-    }, HIDE_TIMEOUT);
-  }
-
-  function setActiveButton(btn) {
-    filterButtons.forEach((b) => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-  }
-
-  /* ---------------- FILTRADO ---------------- */
-  function applyFilter(filter) {
-    activeFilter = filter ?? "all";
-    const normalized = activeFilter.toLowerCase();
-
-    cards = Array.from(document.querySelectorAll("[data-index]"));
-
-    const filteredCards = cards.filter((card) => {
-      // 这里假设文章也有categoria属性，如果没有，可能需要调整过滤逻辑
-      // 暂时使用 data-categoria，如果文章数据结构不同，请相应调整
-      const categoria = (card.dataset.categoria ?? "").toLowerCase();
-      return normalized === "all" || categoria === normalized;
-    });
-
-    cards.forEach((c) => hideCard(c));
-
-    filteredCards.forEach((card, i) => {
-      if (i < itemsToShow) showCard(card);
-    });
-
-    // botón ver más visible solo si hay más para ver
-    if (!loadMoreBtn) return;
-    loadMoreBtn.style.display = filteredCards.length > itemsToShow ? "block" : "none";
-  }
-
-  /* ---------------- Filtros eventos ---------------- */
-  function attachFilterEvents() {
-    if (!filterButtons.length) return;
-    filterButtons.forEach((btn) => {
-      btn.onclick = () => {
-        itemsToShow = INITIAL_VISIBLE; 
-        const filter = btn.dataset.filter || "all";
-        setActiveButton(btn);
-        applyFilter(filter);
-      };
-    });
-
-    // activar "Todos" al inicio
-    const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
-    setActiveButton(allBtn);
-  }
-
-  /* ---------------- Ver mas ---------------- */
-  function attachLoadMore() {
-    if (!loadMoreBtn) return;
-    loadMoreBtn.onclick = () => {
-      itemsToShow += INITIAL_VISIBLE; 
-      applyFilter(activeFilter); 
-    };
-  }
-
-  /* ---------------- INIT ---------------- */
-  function init() {
-    queryElements();
-    attachFilterEvents();
-    attachLoadMore();
-    applyFilter("all");
-  }
-
-  document.addEventListener("astro:page-load", init);
-  window.addEventListener("load", init);
-})();
-</script>

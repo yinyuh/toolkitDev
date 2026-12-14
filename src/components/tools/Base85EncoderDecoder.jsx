@@ -267,9 +267,9 @@ const Base85EncoderDecoder = () => {
         </div>
       )}
 
-      <div className="flex flex-col lg:flex-row h-[calc(100vh-140px)] min-h-[600px] gap-4 p-4">
+      <div className="flex flex-col lg:flex-row min-h-0 lg:h-[calc(100vh-140px)] lg:min-h-[600px] gap-4 p-4">
         <div
-          className={`flex-1 flex flex-col bg-div-theme rounded-xl shadow-sm border ${isDragging ? 'border-accent border-2' : 'border-border-theme'} overflow-hidden transition-colors`}
+          className={`flex-1 min-h-[360px] lg:min-h-0 flex flex-col bg-div-theme rounded-xl shadow-sm border ${isDragging ? 'border-accent border-2' : 'border-border-theme'} overflow-hidden transition-colors`}
           onDragOver={onDragOver}
           onDragLeave={onDragLeave}
           onDrop={onDrop}
@@ -378,7 +378,7 @@ const Base85EncoderDecoder = () => {
           </button>
         </div>
 
-        <div className="flex-1 flex flex-col bg-div-theme rounded-xl shadow-sm border border-border-theme overflow-hidden">
+        <div className="flex-1 min-h-[360px] lg:min-h-0 flex flex-col bg-div-theme rounded-xl shadow-sm border border-border-theme overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border-theme bg-div-secondary">
             <h3 className="font-semibold text-text-theme">Base85 编码结果</h3>
             <div className="flex gap-2">

@@ -1,0 +1,62 @@
+---
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import { articles } from "../../data/articlesData.js";
+const article = articles.find((item) => item.slug === "image-format-guide");
+---
+
+<ArticleLayout article={article}>
+  <h2>先根据图片内容选格式</h2>
+  <p>
+    图片格式没有绝对优劣。照片、界面截图、透明图标和动画的数据特征不同，合适格式也不同。
+    如果一开始选错格式，后续再用力压缩，往往只能牺牲清晰度或得到更大的文件。
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>格式</th><th>适合场景</th><th>主要注意事项</th></tr></thead>
+      <tbody>
+        <tr><td>PNG</td><td>图标、截图、线条、透明背景</td><td>无损，但照片通常体积较大</td></tr>
+        <tr><td>JPEG</td><td>照片、复杂自然图像</td><td>不支持透明，重复保存可能累积质量损失</td></tr>
+        <tr><td>WebP</td><td>网页照片、透明图片、部分动画场景</td><td>可兼顾体积与质量，仍需确认目标环境</td></tr>
+        <tr><td>GIF</td><td>颜色较少的简单短动画</td><td>最多 256 色，复杂动画容易体积过大</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>PNG：保留细节和透明度</h2>
+  <p>
+    PNG 使用无损压缩，适合文字截图、图标、界面元素和需要透明通道的图片。
+    如果一张 PNG 只是普通照片，可以先比较 JPEG 或 WebP 的体积；如果包含清晰文字、线条或透明背景，则不要只为了体积贸然换成 JPEG。
+  </p>
+
+  <h2>JPEG：照片场景的常见选择</h2>
+  <p>
+    JPEG 通过有损压缩减小照片体积。质量参数过低时，天空、渐变和文字边缘容易出现块状伪影。
+    建议保留一份原始文件，每次从原图导出目标质量，而不是反复压缩同一个 JPEG。
+  </p>
+
+  <h2>WebP：网页优化时值得比较</h2>
+  <p>
+    WebP 支持有损、无损和透明通道。对同一图片，可以用相同视觉目标分别导出 JPEG、PNG 和 WebP，
+    再比较实际体积与效果，而不是只根据格式名称判断优劣。需要兼容特殊客户端或老旧环境时，应单独确认支持情况。
+  </p>
+
+  <h2>GIF：先看动画是否真的合适</h2>
+  <p>
+    GIF 的优势是简单和普遍可播放，但 256 色限制会让照片和渐变出现明显色带。
+    动画较长、尺寸较大或颜色丰富时，视频通常更合适；如果只是几秒简单动图，可以减少帧数、缩小尺寸并裁剪无关区域。
+  </p>
+
+  <h2>推荐的优化顺序</h2>
+  <ol>
+    <li><strong>先裁剪：</strong>去掉不需要的画面，比单纯降低质量更有效。</li>
+    <li><strong>调整展示尺寸：</strong>不要长期使用远大于实际显示尺寸的原图。</li>
+    <li><strong>选择格式：</strong>按照片、图标、透明和动画需求选择，而不是所有图片统一处理。</li>
+    <li><strong>逐步压缩：</strong>每次调整后检查文字、边缘、透明区域和渐变。</li>
+    <li><strong>保存对照：</strong>记录原图与导出图的体积、尺寸和视觉差异。</li>
+  </ol>
+
+  <blockquote>
+    <p>格式转换不能自动提升清晰度。把低质量 JPEG 改成 PNG 只会改变封装方式，不会恢复已经丢失的细节。</p>
+  </blockquote>
+</ArticleLayout>

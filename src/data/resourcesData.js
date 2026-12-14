@@ -1,0 +1,72 @@
+export const resourceCategories = [
+  { id: "documentation", name: "开发文档" },
+  { id: "framework", name: "框架与工具" },
+  { id: "design", name: "设计与素材" },
+];
+
+export const resources = [
+  {
+    title: "MDN Web Docs",
+    description: "查询 HTML、CSS、JavaScript 与 Web API 的权威参考，包含语法、示例、兼容性和实践指南。",
+    url: "https://developer.mozilla.org/zh-CN/",
+    category: "documentation",
+    tags: ["Web 标准", "参考文档", "中文"],
+    badge: "MDN",
+  },
+  {
+    title: "web.dev",
+    description: "面向现代 Web 的性能、可访问性、响应式设计和工程实践指南，适合系统性优化网站质量。",
+    url: "https://web.dev/",
+    category: "documentation",
+    tags: ["性能", "可访问性", "最佳实践"],
+    badge: "WD",
+  },
+  {
+    title: "Can I Use",
+    description: "按浏览器和版本查询 Web 特性支持情况，在采用新 CSS、JavaScript 或媒体能力前先做兼容性确认。",
+    url: "https://caniuse.com/",
+    category: "documentation",
+    tags: ["浏览器兼容", "特性查询", "版本"],
+    badge: "CIU",
+  },
+  {
+    title: "Astro 官方文档",
+    description: "了解岛屿架构、内容集合、静态生成和前端框架集成，适合内容驱动网站与工具站开发。",
+    url: "https://docs.astro.build/zh-cn/",
+    category: "framework",
+    tags: ["Astro", "静态站点", "岛屿架构"],
+    badge: "AST",
+  },
+  {
+    title: "Tailwind CSS 文档",
+    description: "查找原子化样式、响应式断点、状态变体和主题配置，快速构建一致的用户界面。",
+    url: "https://tailwindcss.com/docs",
+    category: "framework",
+    tags: ["CSS", "响应式", "设计系统"],
+    badge: "TW",
+  },
+  {
+    title: "Lucide Icons",
+    description: "风格统一的开源图标库，支持按名称检索，并提供 React、Vue 和纯 SVG 等多种使用方式。",
+    url: "https://lucide.dev/icons/",
+    category: "design",
+    tags: ["图标", "SVG", "开源"],
+    badge: "LU",
+  },
+  {
+    title: "unDraw",
+    description: "可自定义主色的开源插画集合，适合产品空状态、介绍页和演示文稿，下载前请查看使用许可。",
+    url: "https://undraw.co/illustrations",
+    category: "design",
+    tags: ["插画", "空状态", "SVG"],
+    badge: "UD",
+  },
+  {
+    title: "Pexels",
+    description: "提供适合网页配图和设计参考的照片与视频素材，使用时建议核对具体素材许可和署名要求。",
+    url: "https://www.pexels.com/zh-cn/",
+    category: "design",
+    tags: ["图片", "视频", "设计素材"],
+    badge: "PX",
+  },
+];

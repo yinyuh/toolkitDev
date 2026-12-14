@@ -7,6 +7,8 @@
     "build": "astro build",
     "test:theme": "node --test tests/theme-runtime.test.mjs",
     "test:ascii85": "node --test tests/ascii85.test.mjs",
+    "test:json": "node --test tests/json-format.test.mjs",
+    "test:url": "node --test tests/url-codec.test.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

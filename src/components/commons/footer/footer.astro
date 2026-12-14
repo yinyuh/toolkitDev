@@ -1,53 +1,29 @@
 ---
-import SocialIcons from "../socialIcons/socialIcons.jsx";
+const toolLinks = [
+  { name: "JSON 格式化", href: "/tools/json-formatter" },
+  { name: "URL 编解码", href: "/tools/url-encoder-decoder" },
+  { name: "Base85 编解码", href: "/tools/base85-encoder-decoder" },
+];
 ---
 
-<footer class="bg-theme-background text-theme-primary">
-  <div
-    class="container mx-auto flex flex-col items-center justify-between px-6 py-12 lg:flex-row lg:px-20"
-  >
-    <!-- Logo -->
-    <!-- <a href="/" class="flex items-center">
-      <h3
-        class="text-[#69c7c7] text-4xl font-bold drop-shadow-[1.5px_1.5px_0_#7836cf]"
-      >
-        LRC
-      </h3>
-    </a> -->
+<footer class="bg-theme-background text-theme-primary border-t border-theme-border">
+  <div class="container mx-auto max-w-7xl px-6 py-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+    <div>
+      <a href="/" class="text-lg font-bold text-theme-primary hover:text-accent transition-colors">ToolKitRen</a>
+      <p class="mt-2 text-sm text-theme-secondary">实用工具、精选资源与原创技术指南。</p>
+    </div>
 
-    <!-- Navigation Links -->
-    <!-- <nav class="mb-4 lg:mb-0">
-      <ul
-        class="flex flex-col items-center space-y-2 text-theme-secondary lg:flex-row lg:items-start lg:space-y-0 lg:space-x-6"
-      >
-        <li>
-          <a href="/" class="hover:text-accent font-semibold link-theme">首页</a>
-        </li>
-        <li>
-          <a href="/Proyectos" class="hover:text-accent font-semibold link-theme"
-            >项目</a>
-        </li>
-        <li>
-          <a href="/lautaro" class="hover:text-accent font-semibold link-theme"
-            >关于我</a>
-        </li>
-        <li>
-          <a href="/links" class="hover:text-accent font-semibold link-theme"
-            >联系</a>
-        </li>
-      </ul>
-    </nav> -->
-
-    <!-- Social Media Links -->
-    <!-- <div class="flex space-x-4 ">
-      <SocialIcons client:visible />
-    </div> -->
+    <nav aria-label="页脚导航" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <a href="/" class="text-theme-secondary hover:text-accent transition-colors">首页</a>
+      <a href="/proyectos" class="text-theme-secondary hover:text-accent transition-colors">资源</a>
+      <a href="/articles" class="text-theme-secondary hover:text-accent transition-colors">文章</a>
+      {toolLinks.map((link) => (
+        <a href={link.href} class="text-theme-secondary hover:text-accent transition-colors">{link.name}</a>
+      ))}
+    </nav>
   </div>
 
-  <!-- Copyright -->
-  <div
-    class="w-full border-t border-theme-border py-10 text-center text-sm text-theme-tertiary"
-  >
-    &copy; {new Date().getFullYear()} <a href="https://www.toolkit.ren" class="hover:underline">ToolKitRen™</a>. All rights reserved.
+  <div class="border-t border-theme-border py-4 text-center text-xs text-theme-tertiary">
+    &copy; {new Date().getFullYear()} <a href="https://www.toolkit.ren" class="hover:text-accent">ToolKitRen</a>. All rights reserved.
   </div>
 </footer>

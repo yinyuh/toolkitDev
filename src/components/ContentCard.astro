@@ -1,0 +1,66 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  url: string;
+  badge: string;
+  category: string;
+  tags?: string[];
+  meta?: string;
+  external?: boolean;
+  cta?: string;
+}
+
+const {
+  title,
+  description,
+  url,
+  badge,
+  category,
+  tags = [],
+  meta,
+  external = false,
+  cta = "查看详情",
+} = Astro.props;
+---
+
+<article class="h-full">
+  <a
+    href={url}
+    target={external ? "_blank" : undefined}
+    rel={external ? "noopener noreferrer" : undefined}
+    class="h-full min-h-[240px] flex flex-col bg-div-theme rounded-xl border border-div-theme shadow-sm hover:shadow-lg hover:border-blue-500 transition-all duration-200 group"
+  >
+    <div class="p-5 flex-grow">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="w-11 h-11 shrink-0 rounded-xl bg-theme-secondary border border-theme-border flex items-center justify-center text-xs font-bold text-accent">
+          {badge}
+        </span>
+        <div>
+          <div class="text-xs text-theme-secondary mb-1">{category}</div>
+          <h2 class="text-lg font-bold text-theme-primary leading-snug group-hover:text-accent transition-colors">{title}</h2>
+        </div>
+      </div>
+
+      <p class="text-sm leading-relaxed text-theme-secondary">{description}</p>
+
+      {tags.length > 0 && (
+        <div class="flex flex-wrap gap-2 mt-4">
+          {tags.map((tag) => (
+            <span class="px-2 py-0.5 rounded border border-theme-border bg-theme-secondary text-theme-secondary text-xs">{tag}</span>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="px-5 py-4 border-t border-div-theme flex items-center justify-between gap-4">
+      <span class="text-xs text-theme-secondary">{meta || (external ? "外部资源" : "站内内容")}</span>
+      <span class="text-sm font-medium text-accent flex items-center gap-1">
+        {cta}
+        <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+        </svg>
+      </span>
+    </div>
+  </a>
+</article>

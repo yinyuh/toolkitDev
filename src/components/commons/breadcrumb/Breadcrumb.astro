@@ -1,6 +1,9 @@
 ---
 // 面包屑导航组件
 // 自动根据当前URL生成导航路径
+import { articles } from "../../../data/articlesData.js";
+
+const articleTitleMap = Object.fromEntries(articles.map((article) => [article.slug, article.title]));
 
 // 从URL中提取路径信息
 const pathname = Astro.url.pathname;
@@ -29,6 +32,8 @@ for (const part of pathParts) {
     displayName = '关于我';
   } else if (part === 'contact') {
     displayName = '联系';
+  } else if (articleTitleMap[part]) {
+    displayName = articleTitleMap[part];
   } else {
     // 处理连字符和下划线，首字母大写
     displayName = part
@@ -75,8 +80,8 @@ for (const part of pathParts) {
 
 <style>
   .breadcrumb {
-    background-color: var(--color-theme-primary);
-    border-bottom: 1px solid var(--color-theme-border);
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
     position: relative;
     z-index: 10;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);

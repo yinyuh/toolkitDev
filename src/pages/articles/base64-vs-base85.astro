@@ -1,0 +1,65 @@
+---
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import { articles } from "../../data/articlesData.js";
+const article = articles.find((item) => item.slug === "base64-vs-base85");
+---
+
+<ArticleLayout article={article}>
+  <h2>先说结论：它们解决的是同一个问题</h2>
+  <p>
+    Base64 和 Base85 都是把任意字节转换为可打印字符的编码方式，适合嵌入文本协议、源代码、配置文件或调试日志。
+    它们都<strong>不是加密</strong>，区别在于编码密度、字符集和生态兼容性。
+  </p>
+  <ul>
+    <li>需要最广泛的兼容性、Data URI 或 JSON 嵌入时，优先考虑 <strong>Base64</strong>。</li>
+    <li>接收方明确支持 Ascii85，并且希望结果更短时，可以选择 <strong>Base85</strong>。</li>
+    <li>不要只比较输出长度，接收方能否稳定解码才是首要条件。</li>
+  </ul>
+
+  <h2>编码效率有什么不同？</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>对比项</th><th>Base64</th><th>Ascii85</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>基本分组</td><td>3 字节转为 4 个字符</td><td>4 字节转为 5 个字符</td></tr>
+        <tr><td>理论体积膨胀</td><td>约 33.3%</td><td>约 25%</td></tr>
+        <tr><td>字符集</td><td>字母、数字、+、/，常见 = 补位</td><td>从 ! 到 u 的可打印 ASCII 字符</td></tr>
+        <tr><td>典型场景</td><td>Data URI、HTTP、邮件、JSON</td><td>PDF、PostScript、二进制补丁</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    同样编码 <code>hello world</code>，结果分别如下：
+  </p>
+  <pre><code>Base64:  aGVsbG8gd29ybGQ=
+Ascii85: BOu!rD]j7BEbo7</code></pre>
+  <p>
+    Ascii85 还可以用 <code>z</code> 表示完整的四个零字节，因此包含大量零块的数据可能进一步缩短。
+    但换行、Adobe <code>&lt;~ ~&gt;</code> 包裹符等外围格式仍会影响最终长度。
+  </p>
+
+  <h2>为什么不能混用不同的 Base85？</h2>
+  <p>
+    “Base85”是一类编码的统称，并不只有一个字符表。常见的 <strong>Ascii85、Z85、RFC 1924 Base85</strong>
+    在字符集合、分组要求和零块表示上存在差异。一个实现生成的字符串，不能默认交给另一个实现解码。
+  </p>
+  <blockquote>
+    <p>本站 Base85 工具使用 Adobe Ascii85，与 Python <code>base64.a85encode</code> 的默认格式兼容，不是 Z85 或 RFC 1924 Base85。</p>
+  </blockquote>
+
+  <h2>实际选择时看这四点</h2>
+  <ol>
+    <li><strong>接收方协议：</strong>如果规范明确写着 Base64 或 Ascii85，直接遵守，不要自行替换。</li>
+    <li><strong>嵌入位置：</strong>Base85 可能包含引号、反斜杠等字符，放入 JSON 或源代码时需要正确转义。</li>
+    <li><strong>数据类型：</strong>文本应先统一使用 UTF-8；文件应按字节处理，避免先转成普通字符串。</li>
+    <li><strong>验证方式：</strong>至少测试空输入、中文、尾部不足一个分组、全零块和随机二进制数据。</li>
+  </ol>
+
+  <h2>最后提醒：编码不能保护敏感信息</h2>
+  <p>
+    任何人都可以把 Base64 或 Base85 解码回原始字节，不需要密钥。密码、令牌、证件和隐私文件仍然需要传输加密、
+    存储加密与访问控制。编码只负责“换一种表示方式”，不负责“保密”。
+  </p>
+</ArticleLayout>

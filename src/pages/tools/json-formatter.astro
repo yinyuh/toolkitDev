@@ -1,0 +1,110 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import JsonFormatter from "../../components/tools/JsonFormatter";
+import AdSense from "../../components/ads/AdSense.astro";
+
+title: "在线 JSON 格式化与校验工具"
+description: "免费在线 JSON 格式化、压缩和语法校验工具，支持 2/4/Tab 缩进、递归 key 排序、错误行列定位、文件上传和下载。数据完全在浏览器本地处理。"
+technologies: "React, TailwindCSS, JavaScript"
+category: "developer"
+order: 4
+
+const pageTitle = "在线 JSON 格式化与校验工具";
+const pageDescription = "免费在线 JSON 格式化、压缩和语法校验工具，支持 2/4/Tab 缩进、递归 key 排序、错误行列定位、文件上传和下载。数据完全在浏览器本地处理。";
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": pageTitle,
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web Browser",
+  "description": pageDescription,
+  "url": "https://www.toolkit.ren/tools/json-formatter",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+  "featureList": ["JSON 格式化与压缩", "语法错误行列定位", "递归 key 排序", "文件上传与下载", "浏览器本地处理"]
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <header class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-theme-primary mb-4">在线 JSON 格式化与校验工具</h1>
+      <p class="text-xl text-theme-secondary max-w-3xl mx-auto">
+        格式化、压缩并校验 JSON，快速定位语法错误。所有内容<span class="text-accent font-semibold">完全在本地浏览器处理</span>。
+      </p>
+    </header>
+
+    <div class="bg-theme-surface rounded-2xl shadow-xl overflow-hidden mb-12 border border-theme-border">
+      <div class="max-w-6xl mx-auto"><JsonFormatter client:only="react" /></div>
+    </div>
+
+    <div class="my-8 max-w-6xl mx-auto"><AdSense /></div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <main class="lg:col-span-2 space-y-10">
+        <section>
+          <h2 class="text-3xl font-bold text-theme-primary mb-5">为什么需要 JSON 格式化？</h2>
+          <p class="text-lg leading-relaxed text-theme-secondary">
+            接口响应、配置文件和日志中的 JSON 经常被压缩成单行，难以阅读。格式化可以还原层级，压缩可以减少传输字符，语法校验则能在接入程序前发现多余逗号、缺失引号和括号不匹配等问题。
+          </p>
+        </section>
+
+        <section class="grid md:grid-cols-2 gap-5">
+          <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+            <h3 class="text-xl font-semibold text-theme-primary mb-2">错误定位</h3>
+            <p class="text-theme-secondary">尽可能给出错误所在的行和列，减少在大型 JSON 中逐个排查的时间。</p>
+          </div>
+          <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+            <h3 class="text-xl font-semibold text-theme-primary mb-2">统一结构</h3>
+            <p class="text-theme-secondary">支持 2 空格、4 空格和 Tab 缩进，也可递归排序对象 key 便于比较版本差异。</p>
+          </div>
+          <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+            <h3 class="text-xl font-semibold text-theme-primary mb-2">文件与剪贴板</h3>
+            <p class="text-theme-secondary">可以粘贴文本、上传 JSON 文件，并复制或下载处理结果。</p>
+          </div>
+          <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+            <h3 class="text-xl font-semibold text-theme-primary mb-2">隐私优先</h3>
+            <p class="text-theme-secondary">不需要把接口数据或配置文件上传到服务器，适合日常开发调试。</p>
+          </div>
+        </section>
+
+        <section class="bg-theme-surface p-8 rounded-2xl border border-theme-border">
+          <h2 class="text-2xl font-bold text-theme-primary mb-5">使用建议</h2>
+          <ol class="list-decimal pl-5 space-y-3 text-theme-secondary">
+            <li>先粘贴或上传 JSON，工具会自动校验并格式化。</li>
+            <li>出现错误时，根据行列提示检查对应位置及其前一个 token。</li>
+            <li>需要展示时选择合适缩进；需要减少字符时点击“压缩”。</li>
+            <li>排序 key 只改变对象展示顺序，不会改变数组元素顺序。</li>
+          </ol>
+        </section>
+      </main>
+
+      <aside class="space-y-8">
+        <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h2 class="text-xl font-bold text-theme-primary mb-4">常见问题</h2>
+          <details class="group border-b border-theme-border py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">支持 JSON5 或带注释 JSON 吗？</summary>
+            <p class="text-sm text-theme-secondary mt-2">当前按标准 JSON 校验，不支持注释、尾逗号、单引号等 JSON5 扩展语法。</p>
+          </details>
+          <details class="group border-b border-theme-border py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">排序 key 会影响业务数据吗？</summary>
+            <p class="text-sm text-theme-secondary mt-2">JSON 对象本身不依赖 key 顺序表达业务语义，但签名、快照或文本差异场景可能关心原始文本，请按需使用。</p>
+          </details>
+          <details class="group py-3">
+            <summary class="cursor-pointer font-medium text-theme-primary">数据会被上传吗？</summary>
+            <p class="text-sm text-theme-secondary mt-2">不会。解析、格式化、压缩和文件生成都由浏览器本地完成。</p>
+          </details>
+        </div>
+
+        <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h2 class="text-lg font-bold text-theme-primary mb-4">相关工具</h2>
+          <div class="space-y-3">
+            <a href="/tools/url-encoder-decoder" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">URL 编解码</div><div class="text-xs text-theme-secondary">处理 URL 参数和表单编码</div></a>
+            <a href="/tools/base64-encoder-decoder" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">Base64 编解码</div><div class="text-xs text-theme-secondary">处理文本与文件编码</div></a>
+            <a href="/tools/text-diff" class="block p-3 rounded-lg hover:bg-theme-secondary"><div class="text-theme-primary font-medium">文本对比</div><div class="text-xs text-theme-secondary">比较格式化前后的差异</div></a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>
