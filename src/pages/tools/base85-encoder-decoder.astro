@@ -1,0 +1,297 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Base85EncoderDecoder from "../../components/tools/Base85EncoderDecoder";
+import AdSense from "../../components/ads/AdSense.astro";
+
+title: "在线 Base85 编解码工具"
+description: "免费在线 Ascii85（Base85）编码与解码工具，支持 UTF-8 文本、任意文件、Adobe 包裹符和全零块压缩。所有处理均在浏览器本地完成，支持一键复制和文件下载。"
+technologies: "React, TailwindCSS, JavaScript"
+category: "developer"
+order: 3
+
+const pageTitle = "在线 Base85 编解码工具";
+const pageDescription = "免费在线 Ascii85（Base85）编码与解码工具，支持 UTF-8 文本、任意文件、Adobe 包裹符和全零块压缩。所有处理均在浏览器本地完成，支持一键复制和文件下载。";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "在线 Base85 编解码工具",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web Browser",
+      "description": pageDescription,
+      "url": "https://www.toolkit.ren/tools/base85-encoder-decoder",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      },
+      "featureList": [
+        "UTF-8 文本与 Ascii85 互转",
+        "任意文件与 Ascii85 互转",
+        "可选 Adobe <~ ~> 包裹符",
+        "全零字节块 z 压缩",
+        "浏览器本地处理，隐私安全",
+        "一键复制和文件下载"
+      ],
+      "author": {
+        "@type": "Organization",
+        "name": "Toolkit.ren"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Base85 和 Base64 有什么区别？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "标准 Ascii85 每四字节数据编码为五个字符，理论膨胀率约 25%；Base64 每三字节编码为四个字符，理论膨胀率约 33.3%。Base85 更紧凑，但字符种类更多，放入 JSON、XML 或源代码时通常需要注意引号、反斜杠等字符的转义。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "本工具使用哪种 Base85 标准？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "本工具使用 Adobe Ascii85，与 Python base64.a85encode 和 a85decode 的默认格式兼容，支持 z 全零块压缩和可选的 <~ ~> 包裹符。它与 Z85、RFC 1924 Base85 的字符表不同，不能混用。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Base85 编码是加密吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是。Base85 只是一种可逆的数据编码方式，不需要密钥，也不能保护敏感信息。需要保密时请使用经过验证的加密算法和安全密钥管理。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我的文件会被上传到服务器吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。文本和文件都在您的浏览器本地处理，编码内容不会上传到服务器。原始 Ascii85 数据不包含文件名和 MIME 类型，因此解码文件会根据内容使用通用文件名和扩展名。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "如何使用 Base85 编解码工具",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "输入原始内容",
+          "text": "在左侧输入或粘贴文本，也可以点击上传按钮或拖拽文件到左侧区域。"
+        },
+        {
+          "@type": "HowToStep",
+          "name": "选择编码选项",
+          "text": "根据需要启用 Adobe <~ ~> 包裹符或全零块 z 压缩，工具会实时生成 Ascii85 结果。"
+        },
+        {
+          "@type": "HowToStep",
+          "name": "复制、下载或解码",
+          "text": "复制或下载编码结果；也可以在右侧粘贴 Ascii85 内容，将其解码为文本或原始二进制文件。"
+        }
+      ]
+    }
+  ]
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+  <style>
+    @reference "tailwindcss";
+
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] summary ~ * {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(-5px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-theme-primary mb-4">
+        在线 Base85 编解码工具
+      </h1>
+      <p class="text-xl text-theme-secondary max-w-3xl mx-auto">
+        使用标准 Ascii85 在文本、文件与 Base85 字符串之间快速转换，所有数据<span class="text-accent font-semibold">完全在本地浏览器处理</span>，无需上传，安全高效。
+      </p>
+    </div>
+
+    <div class="bg-theme-surface rounded-2xl shadow-xl overflow-hidden mb-16 border border-theme-border">
+      <div class="max-w-6xl mx-auto">
+        <Base85EncoderDecoder client:only="react" />
+      </div>
+    </div>
+
+    <div class="my-8 max-w-6xl mx-auto">
+      <AdSense />
+    </div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 text-theme-primary mt-12">
+      <div class="lg:col-span-2 space-y-12">
+        <section class="prose dark:prose-invert max-w-none">
+          <h2 class="text-3xl font-bold text-theme-primary mb-6 flex items-center gap-2">
+            <span class="text-accent">#</span> 什么是 Base85 / Ascii85？
+          </h2>
+          <p class="text-lg leading-relaxed text-theme-secondary">
+            Base85 是一类把二进制数据编码为可打印 ASCII 字符的方法。本工具采用常见的 Adobe Ascii85：每四个字节表示为一个 32 位整数，再转换为五位以 85 为基数的字符。它常用于 PostScript、PDF、版本控制二进制补丁及开发调试。
+          </p>
+          <p class="text-lg leading-relaxed text-theme-secondary mt-4">
+            相比 Base64，Ascii85 通常能产生更短的结果，并可用 <code class="text-accent">z</code> 压缩完整的四个零字节。页面同时支持可选的 <code class="text-accent">&lt;~ ~&gt;</code> Adobe 包裹符，方便与不同工具和代码库交换数据。
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-bold text-theme-primary mb-6">核心功能亮点</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-theme-surface p-6 rounded-xl border border-theme-border shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-10 h-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold mb-3">01</div>
+              <h3 class="text-xl font-semibold mb-2">文本与文件</h3>
+              <p class="text-theme-secondary">支持中文、Emoji 等 UTF-8 文本，也支持图片、PDF、压缩包等任意二进制文件。</p>
+            </div>
+            <div class="bg-theme-surface p-6 rounded-xl border border-theme-border shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-10 h-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold mb-3">02</div>
+              <h3 class="text-xl font-semibold mb-2">标准兼容</h3>
+              <p class="text-theme-secondary">遵循 Adobe Ascii85 分组规则，支持尾部补零、z 压缩、空白字符和可选包裹符。</p>
+            </div>
+            <div class="bg-theme-surface p-6 rounded-xl border border-theme-border shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-10 h-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold mb-3">03</div>
+              <h3 class="text-xl font-semibold mb-2">本地实时转换</h3>
+              <p class="text-theme-secondary">输入后自动编码或解码，无需提交表单，数据不会离开您的设备。</p>
+            </div>
+            <div class="bg-theme-surface p-6 rounded-xl border border-theme-border shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-10 h-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold mb-3">04</div>
+              <h3 class="text-xl font-semibold mb-2">二进制安全</h3>
+              <p class="text-theme-secondary">解码结果保留原始字节；非 UTF-8 内容直接提供文件下载，避免文本转换损坏数据。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-theme-surface p-8 rounded-2xl border border-theme-border">
+          <h2 class="text-2xl font-bold text-theme-primary mb-6">使用指南</h2>
+          <ol class="space-y-6">
+            <li class="flex gap-4">
+              <span class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-accent text-white font-bold">1</span>
+              <div>
+                <h3 class="text-lg font-semibold mb-1">编码文本或文件</h3>
+                <p class="text-theme-secondary">在左侧输入文本，或上传、拖拽文件，右侧会自动显示 Base85 编码结果。</p>
+              </div>
+            </li>
+            <li class="flex gap-4">
+              <span class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-accent text-white font-bold">2</span>
+              <div>
+                <h3 class="text-lg font-semibold mb-1">按需调整格式</h3>
+                <p class="text-theme-secondary">需要 Adobe 格式时启用包裹符；如果与其他实现互操作出现异常，可尝试关闭全零块 z 压缩。</p>
+              </div>
+            </li>
+            <li class="flex gap-4">
+              <span class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-accent text-white font-bold">3</span>
+              <div>
+                <h3 class="text-lg font-semibold mb-1">解码并保存结果</h3>
+                <p class="text-theme-secondary">在右侧输入 Base85 字符串即可自动解码。有效 UTF-8 内容显示为文本，其他内容可下载为二进制文件。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h2 class="text-xl font-bold text-theme-primary mb-3">注意事项</h2>
+          <ul class="list-disc pl-5 space-y-2 text-theme-secondary">
+            <li>本工具使用 Ascii85，不兼容字符表不同的 Z85 或 RFC 1924 Base85。</li>
+            <li>Base85 不是加密，请勿用它代替密码保护或数据加密。</li>
+            <li>Ascii85 本身不保存文件名和 MIME 类型，解码下载时使用通用文件名。</li>
+            <li>大型文件需要同时占用原始字节和编码字符串的内存，建议在设备资源允许范围内处理。</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="lg:col-span-1 space-y-8">
+        <div class="bg-theme-surface p-6 rounded-xl border border-theme-border">
+          <h3 class="text-xl font-bold text-theme-primary mb-4">常见问题 (FAQ)</h3>
+          <div class="space-y-4">
+            <details class="group">
+              <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-theme-primary hover:text-accent">
+                <span>Base85 比 Base64 更好吗？</span>
+                <span class="transition group-open:rotate-180">⌄</span>
+              </summary>
+              <p class="text-theme-secondary mt-3 text-sm leading-relaxed group-open:animate-fadeIn">
+                两者用途相同，Base85 的结果通常更短，Base64 的字符集更简单且生态更普遍。应根据接收方支持的格式选择。
+              </p>
+            </details>
+
+            <details class="group">
+              <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-theme-primary hover:text-accent">
+                <span>为什么解码文件是 .bin？</span>
+                <span class="transition group-open:rotate-180">⌄</span>
+              </summary>
+              <p class="text-theme-secondary mt-3 text-sm leading-relaxed group-open:animate-fadeIn">
+                标准 Ascii85 字符串只包含数据字节，不保存原文件名与 MIME 类型。非 UTF-8 内容默认下载为 .bin，下载后可按实际格式修改扩展名。
+              </p>
+            </details>
+
+            <details class="group">
+              <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-theme-primary hover:text-accent">
+                <span>支持中文和 Emoji 吗？</span>
+                <span class="transition group-open:rotate-180">⌄</span>
+              </summary>
+              <p class="text-theme-secondary mt-3 text-sm leading-relaxed group-open:animate-fadeIn">
+                支持。文本会先按 UTF-8 转为字节再编码，解码时进行严格 UTF-8 校验，可正确往返中文、Emoji 和其他多语言文本。
+              </p>
+            </details>
+
+            <details class="group">
+              <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-theme-primary hover:text-accent">
+                <span>数据会被上传吗？</span>
+                <span class="transition group-open:rotate-180">⌄</span>
+              </summary>
+              <p class="text-theme-secondary mt-3 text-sm leading-relaxed group-open:animate-fadeIn">
+                不会。编码、解码和文件生成均在浏览器本地完成，不需要把内容发送到服务器。
+              </p>
+            </details>
+          </div>
+        </div>
+
+        <div class="bg-theme-surface p-6 rounded-xl border border-theme-border sticky top-24">
+          <h3 class="text-lg font-bold text-theme-primary mb-4">相关开发者工具</h3>
+          <ul class="space-y-3">
+            <li>
+              <a href="/tools/base64-encoder-decoder" class="block p-3 rounded-lg hover:bg-theme-background transition-colors group">
+                <div class="font-medium text-theme-primary group-hover:text-accent">Base64 编解码</div>
+                <div class="text-xs text-theme-secondary">文本、图片与文件 Base64 互转</div>
+              </a>
+            </li>
+            <li>
+              <a href="/tools/base-converter" class="block p-3 rounded-lg hover:bg-theme-background transition-colors group">
+                <div class="font-medium text-theme-primary group-hover:text-accent">进制转换器</div>
+                <div class="text-xs text-theme-secondary">二进制、八进制、十进制与十六进制互转</div>
+              </a>
+            </li>
+            <li>
+              <a href="/tools/text-diff" class="block p-3 rounded-lg hover:bg-theme-background transition-colors group">
+                <div class="font-medium text-theme-primary group-hover:text-accent">文本对比工具</div>
+                <div class="text-xs text-theme-secondary">快速比较两段文本的差异</div>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
