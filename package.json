@@ -11,6 +11,7 @@
     "test:url": "node --test tests/url-codec.test.mjs",
     "test:xsd": "node --test tests/xsd-viewer.test.mjs tests/xsd-component.test.mjs",
     "test:navigation": "node --test tests/navigation-data.test.mjs tests/navigation-filter.test.mjs",
+    "test:java": "node --test tests/java-formatter.test.mjs tests/java-formatter-page.test.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
